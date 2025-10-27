@@ -5,4 +5,8 @@ const router = express.Router()
 
 router.use("/api/auth", authRouter)
 
+router.get("/health", (req, res) => {
+    res.status(200).json({ status: "UP", uptime: process.uptime() })
+})
+
 export default router

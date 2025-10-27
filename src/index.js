@@ -3,6 +3,7 @@ import express from "express"
 import connectDB from "./config/db.config.js"
 import router from "./routes/index.routes.js"
 import cookieParser from "cookie-parser"
+import mongoose from "mongoose"
 
 // Environment Variables
 dotenv.config({
@@ -27,7 +28,22 @@ async function startServer() {
             console.log(`🚀 SERVER IS RUNNING AT PORT ${port}`)
         })
     } catch (error) {
-        console.error("Server Error: ", error.message)
+        console.error("⚠️ Server Error: ", error.message)
     }
 }
 startServer()
+
+// GRACEFUL SHUTDOWN
+process.on("SIGINT", async (signal) => {
+    console.log("🪧 SERVER SHUTTING DOWN IN 3 SECONDS")
+    try {
+        if (mongoose.connection.readyState === 1) {
+            await mongoose.connection.close()
+            console.log("📊 MONGO_DB CONNECTION CLOSED")
+        }
+        setTimeout(() => process.exit(0), 3000);
+    } catch (error) {
+        console.error("⚠️ ERROR DURING SHUTDONW:", error.message)
+        setTimeout(() => process.exit(1), 250)
+    }
+})
