@@ -10,9 +10,9 @@ export const createSummaryValidator = [
         .isIn(["short", "medium", "long"]).withMessage("Invalid length"),
 ]
 
-export const getSummaryValidator = [
+export const summaryIdValidator = [
     param("id")
         .trim()
         .notEmpty().withMessage("Summary ID is required")
         .isMongoId().withMessage("Invalid summary ID"),
-]
+]   

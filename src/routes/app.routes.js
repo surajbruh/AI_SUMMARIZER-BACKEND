@@ -1,7 +1,7 @@
 import express from "express"
 import authenticateToken from "../middlewares/auth.middleware.js"
-import { createSummary, getSummaries, getSummary } from "../controllers/app.controllers.js"
-import { createSummaryValidator, getSummaryValidator } from "../validators/app.validators.js"
+import { createSummary, deleteSummary, getSummaries, getSummary } from "../controllers/app.controllers.js"
+import { createSummaryValidator, summaryIdValidator } from "../validators/app.validators.js"
 import handleValidation from "../middlewares/validation.js"
 
 const appRouter = express.Router()
@@ -13,12 +13,7 @@ appRouter.route("/summaries")
     .get(getSummaries)
 
 appRouter.route("/summaries/:id")
-    .get(getSummaryValidator, handleValidation, getSummary)
-    .put(async (req, res) => {
-
-    })
-    .delete(async (req, res) => {
-
-    })
+    .get(summaryIdValidator, handleValidation, getSummary)
+    .delete(summaryIdValidator, handleValidation, deleteSummary)
 
 export default appRouter

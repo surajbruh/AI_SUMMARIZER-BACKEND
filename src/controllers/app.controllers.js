@@ -44,12 +44,30 @@ export const getSummary = async (req, res) => {
         const { id } = req.params
         const { id: userId } = req.user
 
-        const summary = await Summary.find({ _id: id, user: userId })
+        const summary = await Summary.findOne({ _id: id, user: userId })
         if (!summary) return res.status(404).json({ message: "Summary not found" })
 
         res.status(200).json({
             message: "Summary fetched successfully",
             summary
+        })
+    } catch (error) {
+        console.error("GET SUMMARY CONTROLLER ERROR", error)
+        return res.status(500).json("Something went wrong")
+    }
+}
+
+export const deleteSummary = async (req, res) => {
+    try {
+        const { id } = req.params
+        const { id: userId } = req.user
+
+        const summary = await Summary.findOneAndDelete({ _id: id, user: userId })
+        if (!summary) return res.status(404).json({ message: "Summary not found" })
+
+        res.status(200).json({
+            message: "Summary deleted successfully",
+            deletedSummary: summary
         })
     } catch (error) {
         console.error("GET SUMMARY CONTROLLER ERROR", error)
