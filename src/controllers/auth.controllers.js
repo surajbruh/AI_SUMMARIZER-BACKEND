@@ -47,7 +47,7 @@ export const login = async (req, res) => {
         // creates user session token
         const token = jwt.sign(
             {
-                id: user.id,
+                id: user._id,
                 username: user.username,
             },
             process.env.JWT_SECRET,
@@ -58,7 +58,11 @@ export const login = async (req, res) => {
 
         res.status(200).json({
             message: "User logged-in successfully",
-            user
+            user: {
+                id: user._id,
+                username: user.username,
+                email: user.email,
+            }
         })
     } catch (error) {
         console.error("LOGIN CONTROLLER ERROR", error)
