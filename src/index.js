@@ -4,6 +4,7 @@ import connectDB from "./config/db.config.js"
 import router from "./routes/index.routes.js"
 import cookieParser from "cookie-parser"
 import mongoose from "mongoose"
+import cors from "cors"
 
 // Environment Variables
 dotenv.config({
@@ -14,6 +15,13 @@ const app = express()
 const port = process.env.PORT || 3000
 
 // middlewares
+const allowedOrigins = [process.env.FRONTEND_URL]
+
+app.use(cors({
+    origin: allowedOrigins,
+    credentials: true
+}))
+
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 

@@ -2,13 +2,16 @@ import { validationResult } from "express-validator";
 
 const handleValidation = (req, res, next) => {
     const errors = validationResult(req);
+    console.log(req.body)
     if (!errors.isEmpty()) {
+        let formattedErrors = {}
+        errors.array().map(err => {
+            formattedErrors[err.path] = err.msg
+        })
+        console.log(formattedErrors)
         return res.status(400).json({
             message: "Validation failed",
-            errors: errors.array().map(err => ({
-                field: err.path,
-                message: err.msg,
-            })),
+            errors: formattedErrors
         });
     }
     next();

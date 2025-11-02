@@ -28,7 +28,7 @@ export const signup = async (req, res) => {
             user: newUser
         })
     } catch (error) {
-        console.error("REGISTER CONTROLLER ERROR", error.message)
+        console.error("SIGNUP CONTROLLER ERROR", error.message)
         return res.status(500).json("Something went wrong")
     }
 }
@@ -62,6 +62,7 @@ export const login = async (req, res) => {
                 id: user._id,
                 username: user.username,
                 email: user.email,
+                token
             }
         })
     } catch (error) {
