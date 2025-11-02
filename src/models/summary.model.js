@@ -23,7 +23,7 @@ const summarySchema = new mongoose.Schema({
         ref: "User",
         required: true,
     }
-})
+}, { timestamps: true })
 
 const Summary = mongoose.model("Summary", summarySchema)
 export default Summary

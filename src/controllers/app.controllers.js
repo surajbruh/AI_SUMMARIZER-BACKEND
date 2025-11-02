@@ -21,7 +21,7 @@ export const createSummary = async (req, res) => {
         })
     } catch (error) {
         console.error("CREATE SUMMARY CONTROLLER ERROR", error)
-        return res.status(500).json("Something went wrong")
+        return res.status(500).json({ message: "Something went wrong" })
     }
 }
 
@@ -35,7 +35,7 @@ export const getSummaries = async (req, res) => {
         })
     } catch (error) {
         console.error("GET SUMMARIES CONTROLLER ERROR", error)
-        return res.status(500).json("Something went wrong")
+        return res.status(500).json({ message: "Something went wrong" })
     }
 }
 
@@ -53,7 +53,7 @@ export const getSummary = async (req, res) => {
         })
     } catch (error) {
         console.error("GET SUMMARY CONTROLLER ERROR", error)
-        return res.status(500).json("Something went wrong")
+        return res.status(500).json({ message: "Something went wrong" })
     }
 }
 
@@ -71,6 +71,6 @@ export const deleteSummary = async (req, res) => {
         })
     } catch (error) {
         console.error("GET SUMMARY CONTROLLER ERROR", error)
-        return res.status(500).json("Something went wrong")
+        return res.status(500).json({ message: "Something went wrong" })
     }
 }
