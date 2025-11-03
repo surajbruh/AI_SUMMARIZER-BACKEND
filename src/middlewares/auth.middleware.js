@@ -1,13 +1,13 @@
 import "dotenv/config"
 import jwt from "jsonwebtoken"
 
-const authenticateToken = (req, res, next) => {
+const authenticateToken = async (req, res, next) => {
     try {
         const token = req.cookies?.userToken
         if (!token) return res.status(401).json({ message: "Access token required" })
 
         const decodedToken = jwt.verify(token, process.env.JWT_SECRET)
-        if (!decodedToken) return res.status(401).json({ message: "unauthorized" })
+        if (!decodedToken) return res.status(401).json({ message: "Unauthroized" })
 
         req.user = decodedToken
         next()

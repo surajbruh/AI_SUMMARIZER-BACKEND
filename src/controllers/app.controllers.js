@@ -1,10 +1,12 @@
 import summarizeText from "../services/summarizeService.js"
 import Summary from "../models/summary.model.js"
+import { redisSafe } from "../utils/redisSafe.js"
 
 export const createSummary = async (req, res) => {
     try {
         const { text, length } = req.body
-        const { id } = req.user
+        const { _id } = req.user
+        const cacheKey = `user:${_id}:summaries`
 
         const response = await summarizeText(text, length)
 
@@ -12,8 +14,10 @@ export const createSummary = async (req, res) => {
             originalText: text,
             summarizedText: response,
             summaryLength: length,
-            user: id
+            user: _id
         })
+
+        await redisSafe.del(cacheKey) // Delete stale cached data
 
         res.status(201).json({
             message: "Summary created successfully",
@@ -27,8 +31,24 @@ export const createSummary = async (req, res) => {
 
 export const getSummaries = async (req, res) => {
     try {
-        const { id } = req.user
-        const summaries = await Summary.find({ user: id })
+        const { _id } = req.user
+        const cacheKey = `user:${_id}:summaries`
+
+        const cachedSummaries = await redisSafe.get(cacheKey) // Fetch saved cached data
+        if (cachedSummaries) {
+            console.log("cached")
+            return res.status(200).json({
+                message: "Fetched cachedSummaries",
+                summaries: JSON.parse(cachedSummaries)
+            })
+        }
+
+        const summaries = await Summary.find({ user: _id })
+            .lean()
+            .sort({ updatedAt: -1 })
+
+        await redisSafe.setEx(cacheKey, 300, JSON.stringify(summaries)) // Set cache with 5min validity
+        console.log("fresh")
         res.status(200).json({
             message: "Summaries fetched successfully",
             summaries
@@ -41,10 +61,10 @@ export const getSummaries = async (req, res) => {
 
 export const getSummary = async (req, res) => {
     try {
-        const { id } = req.params
-        const { id: userId } = req.user
+        const { id: summaryId } = req.params
+        const { _id: userId } = req.user
 
-        const summary = await Summary.findOne({ _id: id, user: userId })
+        const summary = await Summary.findOne({ _id: summaryId, user: userId }).lean()
         if (!summary) return res.status(404).json({ message: "Summary not found" })
 
         res.status(200).json({
@@ -59,18 +79,21 @@ export const getSummary = async (req, res) => {
 
 export const deleteSummary = async (req, res) => {
     try {
-        const { id } = req.params
-        const { id: userId } = req.user
+        const { id: summaryId } = req.params
+        const { _id: userId } = req.user
+        const cacheKey = `user:${userId}:summaries`
 
-        const summary = await Summary.findOneAndDelete({ _id: id, user: userId })
+        const summary = await Summary.findOneAndDelete({ _id: summaryId, user: userId }).lean()
         if (!summary) return res.status(404).json({ message: "Summary not found" })
+
+        await redisSafe.del(cacheKey) // Delete stale cached data
 
         res.status(200).json({
             message: "Summary deleted successfully",
             deletedSummary: summary
         })
     } catch (error) {
-        console.error("GET SUMMARY CONTROLLER ERROR", error)
+        console.error("DELETE SUMMARY CONTROLLER ERROR", error)
         return res.status(500).json({ message: "Something went wrong" })
     }
 }

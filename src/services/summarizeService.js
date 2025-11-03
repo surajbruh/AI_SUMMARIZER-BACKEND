@@ -1,7 +1,7 @@
 import "dotenv/config"
 import axios from "axios"
 
-const HUGGINGFACE_API_URL = "https://api-inference.huggingface.co/models/facebook/bart-large-cnn"
+const HUGGINGFACE_API_URL = process.env.HUGGINGFACE_API_URL
 
 /**
  * WHAT THIS FUNCTION DOES:
@@ -29,7 +29,6 @@ export default async function summarizeText(text, length = "medium") {
     }
 
     const config = lengthConfig[length]
-    // console.log(config)
 
     try {
         const response = await axios.post(HUGGINGFACE_API_URL, {

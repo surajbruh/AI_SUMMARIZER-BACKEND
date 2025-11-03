@@ -5,6 +5,7 @@ import router from "./routes/index.routes.js"
 import cookieParser from "cookie-parser"
 import mongoose from "mongoose"
 import cors from "cors"
+import redisClient from "./config/redis.config.js"
 
 // Environment Variables
 dotenv.config({
@@ -31,12 +32,15 @@ app.use("/", router)
 
 async function startServer() {
     try {
+        await redisClient.connect()
+        console.log("🧱 REDIS CONNECTED")
+
         await connectDB()
         app.listen(port, () => {
             console.log(`🚀 SERVER IS RUNNING AT PORT ${port}`)
         })
     } catch (error) {
-        console.error("⚠️ Server Error: ", error.message)
+        console.error("⚠️  Server Error: ", error.message)
     }
 }
 startServer()
@@ -45,6 +49,9 @@ startServer()
 process.on("SIGINT", async (signal) => {
     console.log("🪧 SERVER SHUTTING DOWN IN 3 SECONDS")
     try {
+        await redisClient.quit()
+        console.log("🧱 REDIS CLIENT DISCONNECTED")
+
         if (mongoose.connection.readyState === 1) {
             await mongoose.connection.close()
             console.log("📊 MONGO_DB CONNECTION CLOSED")

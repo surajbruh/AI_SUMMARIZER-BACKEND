@@ -47,7 +47,7 @@ export const login = async (req, res) => {
         // creates user session token
         const token = jwt.sign(
             {
-                id: user._id,
+                _id: user._id,
                 username: user.username,
             },
             process.env.JWT_SECRET,
@@ -86,10 +86,9 @@ export const logout = async (req, res) => {
 
 export const verify = async (req, res) => {
     try {
-        const { id } = req.user
-        if (!id) return res.status(401).json({ message: "Unauthorized" })
+        const { _id } = req.user
 
-        const user = await User.findById(id).lean()
+        const user = await User.findById(_id).lean()
         if (!user) return res.status(401).json({ message: "Unauthorized" })
 
         res.status(200).json({
