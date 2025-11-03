@@ -2,6 +2,7 @@ import { User } from "../models/user.model.js"
 import bcrypt from "bcrypt"
 import jwt from "jsonwebtoken"
 import { cookieOptions } from "../utils/utils.js"
+import { redisSafe } from "../utils/redisSafe.js"
 
 export const signup = async (req, res) => {
     try {
@@ -87,9 +88,20 @@ export const logout = async (req, res) => {
 export const verify = async (req, res) => {
     try {
         const { _id } = req.user
+        const cacheKey = `user:${_id}`
+
+        const cachedUser = await redisSafe.get(cacheKey)
+        if (cachedUser) {
+            return res.status(200).json({
+                message: "Fetched cached user data",
+                user: JSON.parse(cachedUser)
+            })
+        }
 
         const user = await User.findById(_id).lean()
         if (!user) return res.status(401).json({ message: "Unauthorized" })
+
+        await redisSafe.setEx(cacheKey, 300, JSON.stringify(user)) //cache user details for 5min
 
         res.status(200).json({
             message: "Authorized user",
