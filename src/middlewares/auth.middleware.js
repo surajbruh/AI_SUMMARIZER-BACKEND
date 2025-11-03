@@ -12,7 +12,7 @@ const authenticateToken = (req, res, next) => {
         req.user = decodedToken
         next()
     } catch (error) {
-        console.error("AUTHENTICATE_USER MIDDLEWARE ERROR", error)
+        console.error("AUTHENTICATE_TOKEN MIDDLEWARE ERROR", error)
         return res.status(500).json("Something went wrong")
     }
 }

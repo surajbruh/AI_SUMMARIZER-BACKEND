@@ -59,10 +59,10 @@ export const login = async (req, res) => {
         res.status(200).json({
             message: "User logged-in successfully",
             user: {
-                id: user._id,
+                _id: user._id,
                 username: user.username,
                 email: user.email,
-                token
+                // token
             }
         })
     } catch (error) {
@@ -80,6 +80,24 @@ export const logout = async (req, res) => {
         })
     } catch (error) {
         console.error("LOGOUT CONTROLLER ERROR", error)
+        return res.status(500).json("Something went wrong")
+    }
+}
+
+export const verify = async (req, res) => {
+    try {
+        const { id } = req.user
+        if (!id) return res.status(401).json({ message: "Unauthorized" })
+
+        const user = await User.findById(id).lean()
+        if (!user) return res.status(401).json({ message: "Unauthorized" })
+
+        res.status(200).json({
+            message: "Authorized user",
+            user
+        })
+    } catch (error) {
+        console.error("VERIFY CONTROLLER ERROR", error)
         return res.status(500).json("Something went wrong")
     }
 }
