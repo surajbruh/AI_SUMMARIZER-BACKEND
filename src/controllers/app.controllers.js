@@ -1,27 +1,21 @@
-import summarizeText from "../services/summarizeService.js"
 import Summary from "../models/summary.model.js"
 import { redisSafe } from "../utils/redisSafe.js"
+import { summaryQueue } from "../jobs/queue.js"
 
 export const createSummary = async (req, res) => {
     try {
         const { text, length } = req.body
-        const { _id } = req.user
-        const cacheKey = `user:${_id}:summaries`
+        const { _id: userId } = req.user
 
-        const response = await summarizeText(text, length)
-
-        const newSummary = await Summary.create({
-            originalText: text,
-            summarizedText: response,
-            summaryLength: length,
-            user: _id
+        const job = await summaryQueue.add('summarize-job', {
+            text,
+            length,
+            userId
         })
 
-        await redisSafe.del(cacheKey) // Delete stale cached data
-
-        res.status(201).json({
-            message: "Summary created successfully",
-            summary: newSummary
+        res.status(202).json({
+            message: "Summary request queued successfully",
+            jobId: job.id
         })
     } catch (error) {
         console.error("CREATE SUMMARY CONTROLLER ERROR", error)
