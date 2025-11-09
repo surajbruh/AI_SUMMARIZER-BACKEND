@@ -1,5 +1,6 @@
 import Summary from "../models/summary.model.js"
 import { redisSafe } from "../utils/redisSafe.js"
+import summarizeText from "../services/summarizeService.js"
 
 export const createSummary = async (req, res) => {
     try {
