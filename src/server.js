@@ -1,35 +1,14 @@
 import dotenv from "dotenv"
-import express from "express"
-import connectDB from "./config/db.config.js"
-import router from "./routes/index.routes.js"
-import cookieParser from "cookie-parser"
-import mongoose from "mongoose"
-import cors from "cors"
 import redisClient from "./config/redis.config.js"
+import mongoose from "mongoose"
+import connectDB from "./config/db.config.js"
+import app from "./app.js"
 
-// Environment Variables
-dotenv.config({
-    path: "./.env"
-})
+dotenv.config({ path: "./.env" })
 
-const app = express()
 const port = process.env.PORT || 3000
 
-// middlewares
-const allowedOrigins = [process.env.FRONTEND_URL]
-
-app.use(cors({
-    origin: allowedOrigins,
-    credentials: true
-}))
-
-app.use(express.json())
-app.use(express.urlencoded({ extended: true }))
-
-app.use(cookieParser())
-
-app.use("/", router)
-
+// START SERVER
 async function startServer() {
     try {
         await redisClient.connect()
